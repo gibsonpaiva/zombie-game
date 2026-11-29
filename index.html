@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DEADLIGHT — Horde Survival</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <canvas id="game"></canvas>
+
+  <!-- HUD -->
+  <div id="hud">
+    <div class="hud-top glass">
+      <div class="lvl-badge"><span class="lbl">NV</span><span id="hud-level">1</span></div>
+      <div class="bars">
+        <div class="bar hp">
+          <div class="ghost" id="hp-ghost"></div>
+          <div class="fill" id="hp-fill"></div>
+          <span id="hp-text">100 / 100</span>
+        </div>
+        <div class="bar xp"><div class="fill" id="xp-fill"></div></div>
+      </div>
+      <div class="stat"><span class="lbl">TEMPO</span><span id="hud-time">00:00</span></div>
+      <div class="stat"><span class="lbl">ABATES</span><span id="hud-kills">0</span></div>
+      <div class="stat"><span class="lbl">AMEAÇA</span><span id="hud-threat">1</span></div>
+    </div>
+    <div id="items">
+      <div class="slot active" id="slot-1">
+        <span class="slot-key">1</span>
+        <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14h20l3-3h3v8h-3l-3-2h-6l-2 7h-5l1-7H3z"/><path d="M26 11V9"/></svg>
+        <span class="slot-name">RIFLE</span>
+      </div>
+      <div class="slot" id="slot-2">
+        <span class="slot-key">2</span>
+        <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="15" cy="19" rx="8" ry="9"/><path d="M12 10V6h6v4M18 7l5-3M7 19h16M15 11v16"/></svg>
+        <span class="slot-name">GRANADA</span>
+        <div class="slot-pips" id="slot-2-pips"><i></i><i></i></div>
+        <div class="slot-cd" id="slot-2-cd"></div>
+        <span class="slot-time" id="slot-2-time"></span>
+      </div>
+      <div class="slot" id="slot-3">
+        <span class="slot-key">3</span>
+        <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 29c-5 0-8-3-8-7 0-4 3-6 4-10 3 2 4 4 4 6 2-2 3-5 2-9 5 3 7 8 7 13 0 4-4 7-9 7z"/><path d="M16 29c-2 0-3-1-3-3s2-3 3-5c1 2 3 3 3 5s-1 3-3 3z"/></svg>
+        <span class="slot-name">TORRETA</span>
+        <div class="slot-pips" id="slot-3-pips" style="display:none"><i></i><i></i></div>
+        <div class="slot-cd" id="slot-3-cd"></div>
+        <span class="slot-time" id="slot-3-time"></span>
+      </div>
+      <div class="slot slot-q" id="slot-q">
+        <span class="slot-key">Q</span>
+        <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="12" width="26" height="9" rx="1"/><path d="M9 12v9M16 12v9M23 12v9M5 25h22"/></svg>
+        <span class="slot-name">BARRICADA</span>
+        <div class="slot-pips" id="slot-q-pips"><i></i><i></i><i></i></div>
+        <div class="slot-cd" id="slot-q-cd"></div>
+        <span class="slot-time" id="slot-q-time"></span>
+      </div>
+      <div class="slot slot-e" id="slot-e">
+        <span class="slot-key">E</span>
+        <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="12" y="12" width="8" height="8" rx="2"/><circle cx="6" cy="6" r="3.5"/><circle cx="26" cy="6" r="3.5"/><circle cx="6" cy="26" r="3.5"/><circle cx="26" cy="26" r="3.5"/><path d="M9 9l4 4M23 9l-4 4M9 23l4-4M23 23l-4-4"/></svg>
+        <span class="slot-name">DRONE</span>
+        <div class="slot-cd" id="slot-e-cd"></div>
+        <span class="slot-time" id="slot-e-time"></span>
+      </div>
+      <div class="slot slot-j" id="slot-j">
+        <span class="slot-key">SHIFT</span>
+        <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="6" width="6" height="14" rx="2"/><rect x="17" y="6" width="6" height="14" rx="2"/><path d="M9 11h14M12 20v2M20 20v2"/><path d="M12 24c-1 2 0 4 0 5 2-1 3-3 0-5zM20 24c-1 2 0 4 0 5 2-1 3-3 0-5z"/></svg>
+        <span class="slot-name">JETPACK</span>
+        <div class="slot-cd" id="slot-j-cd"></div>
+        <span class="slot-time" id="slot-j-time"></span>
+      </div>
+    </div>
+    <div id="frenzy" aria-hidden="true">
+      <span class="fz-lbl">FRENESI</span>
+      <b id="fz-n">x0</b>
+      <div class="fz-pips" id="fz-pips"></div>
+      <div class="fz-time"><div id="fz-fill"></div></div>
+    </div>
+    <div id="aim-chip" class="glass chip">◎ MIRA AUTO · ESPAÇO</div>
+  </div>
+
+  <canvas id="minimap"></canvas>
+  <div id="fps" class="glass chip"></div>
+
+  <button id="mute-btn" class="glass" aria-label="Silenciar">
+    <svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>
+    <svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M22 9l-6 6M16 9l6 6"/></svg>
+  </button>
+
+  <div id="rest-msg" class="glass" aria-live="polite">
+    <span class="rm-dot"></span><b id="rest-title">AMEAÇA 1 SUPERADA</b><span class="rm-sep">·</span><span class="rm-tail">PREPARE-SE</span>
+  </div>
+
+  <div id="banner"><div class="b-title"></div><div class="b-sub"></div></div>
+  <div id="zone-toast"></div>
+
+  <!-- Title -->
+  <div id="title" class="overlay">
+    <div class="title-wrap">
+      <div class="logo" data-text="DEADLIGHT">DEADLIGHT</div>
+      <div class="tagline">HORDE SURVIVAL // ZONA DE QUARENTENA</div>
+      <div class="title-menu-anchor"></div>
+    </div>
+    <div class="title-foot">Clique com o botão direito em qualquer lugar para abrir o menu</div>
+  </div>
+
+  <!-- Level up -->
+  <div id="levelup" class="overlay">
+    <div class="lu-head">
+      <div class="lu-level">NÍVEL 2</div>
+      <div class="lu-sub">ESCOLHA UM UPGRADE · TECLAS 1 2 3</div>
+    </div>
+    <div class="cards"></div>
+  </div>
+
+  <!-- Game over -->
+  <div id="gameover" class="overlay">
+    <div class="go-wrap">
+      <div class="go-title">VOCÊ FOI INFECTADO</div>
+      <div id="go-record"></div>
+      <div class="go-stats glass">
+        <div><span class="lbl">TEMPO</span><b id="go-time">00:00</b></div>
+        <div><span class="lbl">ABATES</span><b id="go-kills">0</b></div>
+        <div><span class="lbl">NÍVEL</span><b id="go-level">1</b></div>
+        <div><span class="lbl">DANO TOTAL</span><b id="go-damage">0</b></div>
+      </div>
+      <div class="go-menu-anchor"></div>
+    </div>
+  </div>
+
+  <div id="menu-layer"></div>
+  <div id="loading">GERANDO MAPA…</div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
